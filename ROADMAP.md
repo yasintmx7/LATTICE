@@ -1,5 +1,9 @@
 # Implementation roadmap and approval gate
 
+## Current Phase 4 status — 2026-12-08
+
+The user authorized and received the optional multi-provider gateway on `ai-infrastructure`: nine transports, retired GitHub status, credential-bound model discovery, strict free-only receipts, durable bounded routing/fallback, atomic shared-account quotas, private cache, structured output validation and provider controls in the existing interface. See [AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md) for separate mocked/local/live status. No live inference is verified. This supersedes the Phase 3 stop instruction below. **Stop after Phase 4; do not start crawling, social integration or autonomous deep research.**
+
 ## Current Phase 3 status — 2026-12-08
 
 The user authorized Phase 3 after the planning/interface phases. The application foundation is implemented on `backend`: real development authentication, production Supabase adapters, 27-table PostgreSQL migrations/RLS, private uploads, normalized evidence, durable checkpoint jobs, polling/events and approved-shell integration. Local checks are recorded in [TEST_REPORT.md](TEST_REPORT.md). These results supersede the historical planning-only status below.

@@ -95,3 +95,7 @@ Structured redacted logs and tenant/run/step traces; measure queue age, stage la
 ## Phase 2 interface authorization
 
 The user's subsequent Phase 2 request authorizes the design documents and isolated frontend demonstration in apps/web. This interface phase does not complete the earlier roadmap's real Quick Search phase or authorize backend integrations, credential collection, cloud provisioning or paid services. See DESIGN_SYSTEM.md, UI_ARCHITECTURE.md and FRONTEND_VALIDATION.md for the interface scope and actual results. Backend architecture decisions and access gates remain pending design approval.
+
+## Phase 4 update - 2026-12-08
+
+The optional AI gateway is implemented. See AI_ARCHITECTURE.md, AI_PROVIDER_SETUP.md, AI_SECURITY.md and AI_EVALUATION_REPORT.md for current behavior. Current schema: 33 tables, migration head 0006_ai_quota. Authenticated /v1/ai routes cover providers/credentials/configuration, metadata tests, job budgets, requests/events/cancellation, bounded tools and usage. Generated OpenAPI is authoritative. Earlier empty-AI and 27-table statements describe historical Phase 3. No live inference is verified.

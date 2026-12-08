@@ -1,33 +1,33 @@
-"""Provider/model extension boundary. Phase 3 authorizes no inference calls."""
+"""Replaceable provider factory; eligibility and quotas live outside transport."""
 
+from collections.abc import AsyncIterator
 from typing import Protocol
 
-from .schemas import EvidenceRecord
+from .ai.adapters import SPECS, Adapter
+from .ai.schemas import Generation, ModelInfo, StreamDelta
 
 
 class Provider(Protocol):
-    id: str
-    models: dict[str, frozenset[str]]
-
+    async def discover(self) -> list[ModelInfo]: ...
+    async def health(self) -> dict: ...
     async def generate(
-        self, *, model: str, untrusted_evidence: list[EvidenceRecord], budget: dict
-    ) -> dict: ...
+        self,
+        model: str,
+        messages: list[dict],
+        max_output: int,
+        *,
+        structured: bool = False,
+        tools: list | None = None,
+    ) -> Generation: ...
+    def stream(
+        self, model: str, messages: list[dict], max_output: int, *, structured: bool = False
+    ) -> AsyncIterator[StreamDelta]: ...
+    async def embed(self, model: str, text: str) -> Generation: ...
 
 
 class ProviderRegistry:
     def __init__(self):
-        self.providers: dict[str, Provider] = {}
+        self.factories = {identifier: Adapter for identifier in SPECS if SPECS[identifier].wire != "retired"}
 
-    def select(self, capability: str, *, zero_cost: bool = True):
-        return None  # No model has a verified entitlement or enabled adapter yet.
-
-    def catalog(self):
-        return {
-            "providers": [],
-            "models": [],
-            "capabilities": ["text", "structured_output", "tools", "reasoning", "vision", "embeddings"],
-            "available": False,
-            "zero_cost": True,
-            "fallback_order": [],
-            "limitation": "AI integration awaits Phase 4 review",
-        }
+    def create(self, provider, key, account_id=None, **options) -> Provider:
+        return self.factories[provider](provider, key, account_id, **options)

@@ -71,3 +71,7 @@ Log structured redacted auth/authorization/credential/dispatch events; retain co
 ## Security release evidence
 
 Required: cross-tenant RLS/API/storage/export tests; secret round-trip/redaction/rotation tests; SSRF address/redirect/rebinding/subresource suite; XML/decompression/parser limits; prompt-injection corpus; XSS/CSV/PDF tests; race tests for leases/quotas/cancellation; provider paid-route denial; least-privilege deployment identity review; backup restore and deletion verification. Controlled fixtures are allowed only in tests. No test is marked passed in this planning release.
+
+## Phase 4 update - 2026-12-08
+
+The optional AI gateway is implemented. See AI_ARCHITECTURE.md, AI_PROVIDER_SETUP.md, AI_SECURITY.md and AI_EVALUATION_REPORT.md for current behavior. Current schema: 33 tables, migration head 0006_ai_quota. Authenticated /v1/ai routes cover providers/credentials/configuration, metadata tests, job budgets, requests/events/cancellation, bounded tools and usage. Generated OpenAPI is authoritative. Earlier empty-AI and 27-table statements describe historical Phase 3. No live inference is verified.

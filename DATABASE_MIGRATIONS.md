@@ -40,3 +40,7 @@ python scripts/test-api.py -q
 The migration command uses `LATTICE_DATABASE_ADMIN_URL`; runtime requests use `LATTICE_DATABASE_URL`. Do not provide the administrator URL to the application deployment. The check script deliberately round-trips only the disposable `lattice_test` database, or an explicit `LATTICE_TEST_DATABASE` ending `_test`. It upgrades, downgrades to base, upgrades from empty and repeats upgrade. Never point that script at valuable data, even if a name ends `_test`.
 
 Normal upgrades preserve records; deployment needs a backup and staging verification before schema changes. Initial downgrade is destructive, guarded by `-x allow_destructive=true`; roles/private schema may remain because they are cluster-wide or shared boundaries. A backup must be verified before production downgrade. The portable migrations do not install cloud cron, Vault, buckets, SMTP or cloud accounts. Apply the optional deployment bootstrap only after that separate configuration has been reviewed.
+
+## Phase 4 update - 2026-12-08
+
+The optional AI gateway is implemented. See AI_ARCHITECTURE.md, AI_PROVIDER_SETUP.md, AI_SECURITY.md and AI_EVALUATION_REPORT.md for current behavior. Current schema: 33 tables, migration head 0006_ai_quota. Authenticated /v1/ai routes cover providers/credentials/configuration, metadata tests, job budgets, requests/events/cancellation, bounded tools and usage. Generated OpenAPI is authoritative. Earlier empty-AI and 27-table statements describe historical Phase 3. No live inference is verified.

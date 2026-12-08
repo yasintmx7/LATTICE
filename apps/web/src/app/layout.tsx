@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import "./live.css";
+import "./ai.css";
 export const metadata: Metadata = {
   title: "Lattice — Research & Intelligence",
   description:

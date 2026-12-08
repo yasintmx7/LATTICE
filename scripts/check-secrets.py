@@ -1,5 +1,6 @@
 """Check candidate Git files for this environment's secret values without printing them."""
 
+import json
 import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -8,6 +9,10 @@ from dotenv import dotenv_values
 
 values = dotenv_values(".env")
 secrets = []
+for credential in json.loads(values.get("LATTICE_AI_APPLICATION_CREDENTIALS") or "{}").values():
+    api_key = credential.get("api_key")
+    if api_key and len(api_key) >= 8:
+        secrets.append(api_key.encode())
 for key, value in values.items():
     if not value:
         continue

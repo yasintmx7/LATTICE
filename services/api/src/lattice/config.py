@@ -5,6 +5,8 @@ from typing import Literal
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from .ai.schemas import FreeApproval
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_prefix="LATTICE_")
@@ -31,6 +33,14 @@ class Settings(BaseSettings):
     worker_token: SecretStr = SecretStr("")
     enable_test_failures: bool = False
     public_api_url: str = "http://127.0.0.1:8000"
+    ai_free_approvals: list[FreeApproval] = Field(default_factory=list)
+    ai_application_credentials: SecretStr = SecretStr("{}")
+    ai_region: str = "unverified"
+    ai_max_concurrency: int = Field(2, ge=1, le=2)
+    ai_user_daily_calls: int = Field(100, ge=1, le=1000)
+    ai_user_daily_tokens: int = Field(100000, ge=1, le=1000000)
+    ai_user_monthly_calls: int = Field(1000, ge=1, le=10000)
+    ai_user_monthly_tokens: int = Field(1000000, ge=1, le=10000000)
 
     @model_validator(mode="after")
     def secure_configuration(self):
