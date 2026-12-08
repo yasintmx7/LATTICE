@@ -1,4 +1,4 @@
 import IntelligenceApp from "@/components/intelligence-app";
 export default function Page() {
-  return <IntelligenceApp />;
+  return <IntelligenceApp publicSearch />;
 }
