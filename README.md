@@ -1,16 +1,19 @@
 # Universal Research & Intelligence Engine
 
-An evidence-first research platform, currently at the architecture and interactive frontend prototype stage. The interface uses the working identity **Lattice**.
+An evidence-first research application with a locally verified Phase 3 backend foundation. The interface uses the working identity **Lattice**.
 
 ## Current scope
 
-- Architecture, security, connector/provider assessments, database and deployment plans.
-- Next.js/TypeScript frontend with research workspace, evidence inspector, graph, charts, command palette, image preview and settings.
-- Clearly labeled fictional demonstration data. No real search, inference, credentials, OCR or backend integrations are connected.
+- Approved Next.js interface connected to authentication, private uploads, settings, history, saved investigations, durable jobs and persisted events.
+- PostgreSQL migrations/RLS, FastAPI v1, connector/provider contracts and a real owned-upload evidence pipeline.
+- Supabase production adapters implemented; live cloud verification awaits credentials. Local email/password development authentication is available.
+- No AI inference, public collection or OCR. The labeled fictional interface is isolated at `/demo/`.
 
-![Lattice interface](artifacts/screenshots/final-home-desktop.jpg)
+![Lattice Phase 3 workspace using an isolated test upload](artifacts/screenshots/phase3-evidence-desktop.png)
 
 ## Run the frontend
+
+For the full application, follow [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) to start PostgreSQL and the API first. The commands below start the frontend only; the sign-in screen reports an unavailable API honestly.
 
 Requires Node.js 20.9 or later and npm. Tested with Node 24.19.0.
 
@@ -27,6 +30,11 @@ Checks: `npm run lint`, `npm run typecheck`, and `npm run build`.
 ## Documentation
 
 - [Project specification and planning index](PROJECT_SPEC.md)
+- [Core implementation and repository decisions](CORE_INFRASTRUCTURE.md)
+- [Application setup and manual service requirements](ENVIRONMENT_SETUP.md)
+- [API reference](API_REFERENCE.md)
+- [Phase 3 verification and pending cloud gates](TEST_REPORT.md)
+- [Current free-tier feasibility](FREE_TIER_FEASIBILITY.md)
 - [Frontend architecture](UI_ARCHITECTURE.md)
 - [Design system](DESIGN_SYSTEM.md)
 - [Repository decisions](DESIGN_REPOSITORY_AUDIT.md)
@@ -41,6 +49,6 @@ Checks: `npm run lint`, `npm run typecheck`, and `npm run build`.
 | `main` | Reviewed project snapshot |
 | `develop` | Integration work |
 | `frontend` | Frontend interface development |
-| `backend` | Starting point for future backend work; no backend is implemented yet |
+| `backend` | Phase 3 application foundation and frontend integration |
 
-All branches begin at the same initial project snapshot. Backend implementation and real service activation remain pending design approval and the documented hosting/access gates.
+Branches began from the initial approved interface snapshot. Phase 3 work is on `backend`; merging to `main` and activating cloud services remain separate review steps. Phase 4 AI and multi-platform collection are not started.

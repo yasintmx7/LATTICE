@@ -1,4 +1,4 @@
-import IntelligenceApp from "@/components/intelligence-app";
+import Application from "@/components/application";
 export default function Page() {
-  return <IntelligenceApp />;
+  return <Application />;
 }

@@ -5,3 +5,14 @@ out/
 .env*
 !.env.example
 artifacts/*.log
+.venv/
+.local/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+test-results/
+playwright-report/
+*.egg-info/
+!.env.example

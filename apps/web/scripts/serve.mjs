@@ -10,7 +10,8 @@ const server = createServer(async (request, response) => {
   if (request.method !== "GET" && request.method !== "HEAD") { response.writeHead(405); response.end(); return; }
   try {
     const pathname = decodeURIComponent(new URL(request.url || "/", "http://127.0.0.1").pathname);
-    const target = resolve(root, `.${pathname === "/" ? "/index.html" : pathname}`);
+    const route = pathname === "/" ? "/index.html" : extname(pathname) ? pathname : `${pathname.replace(/\/$/, "")}.html`;
+    const target = resolve(root, `.${route}`);
     if (!target.startsWith(`${root}${sep}`)) { response.writeHead(403); response.end(); return; }
     const info = await stat(target);
     if (!info.isFile()) throw new Error("Not a file");

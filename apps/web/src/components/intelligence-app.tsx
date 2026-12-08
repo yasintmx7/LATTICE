@@ -191,7 +191,21 @@ function Empty({
   );
 }
 
-export default function IntelligenceApp() {
+export default function IntelligenceApp({
+  liveContent,
+  accountName,
+  livePreferences,
+  liveInspector,
+}: {
+  liveContent?: (screen: string) => ReactNode;
+  liveInspector?: ReactNode;
+  accountName?: string;
+  livePreferences?: {
+    theme?: string;
+    density?: string;
+    reduced_motion?: boolean;
+  };
+} = {}) {
   const mobile = useSyncExternalStore(
     subscribeViewport,
     () => window.matchMedia("(max-width: 1000px)").matches,
@@ -199,7 +213,8 @@ export default function IntelligenceApp() {
   );
   const [screen, setScreen] = useState<Screen>("home");
   const [tab, setTab] = useState<Tab>("Overview");
-  const [demo, setDemo] = useState(true);
+  const [demo, setDemo] = useState(!liveContent);
+  const liveMode = Boolean(liveContent);
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState(modes[0]);
   const [advanced, setAdvanced] = useState(false);
@@ -215,9 +230,13 @@ export default function IntelligenceApp() {
   const [rightVisible, setRightVisible] = useState(true);
   const [focus, setFocus] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
-  const [theme, setTheme] = useState("dark");
-  const [density, setDensity] = useState("Comfortable");
-  const [reduced, setReduced] = useState(false);
+  const [theme, setTheme] = useState(livePreferences?.theme || "dark");
+  const [density, setDensity] = useState(
+    livePreferences?.density || "Comfortable",
+  );
+  const [reduced, setReduced] = useState(
+    livePreferences?.reduced_motion || false,
+  );
   const systemReduced = useSyncExternalStore(
     subscribeMotion,
     () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -291,6 +310,7 @@ export default function IntelligenceApp() {
     };
     window.addEventListener("keydown", onKey);
     function restorePreferences() {
+      if (liveMode) return;
       try {
         const prefs = JSON.parse(
           localStorage.getItem("lattice.preferences.v1") || "null",
@@ -307,7 +327,7 @@ export default function IntelligenceApp() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("hashchange", onHash);
     };
-  }, []);
+  }, [liveMode]);
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.density = density;
@@ -503,6 +523,7 @@ export default function IntelligenceApp() {
           <button
             className="nav-item"
             key={item.label}
+            disabled={liveMode && item.value !== modes[0]}
             onClick={() => {
               setMode(item.value);
               go(item.value === modes[3] ? "image" : "home");
@@ -510,6 +531,7 @@ export default function IntelligenceApp() {
           >
             <item.icon size={17} />
             {item.label}
+            {liveMode && item.value !== modes[0] && <small>Unavailable</small>}
           </button>
         ))}
       </nav>
@@ -531,7 +553,12 @@ export default function IntelligenceApp() {
         <div className="local-state">
           <ShieldCheck size={16} />
           <span>
-            Zero-cost policy<small>No services connected</small>
+            Zero-cost policy
+            <small>
+              {liveContent
+                ? "Private workspace · no AI calls"
+                : "No services connected"}
+            </small>
           </span>
           <LockKeyhole size={12} />
         </div>
@@ -552,7 +579,10 @@ export default function IntelligenceApp() {
         <button className="profile" onClick={() => go("settings")}>
           <span className="profile-avatar">RS</span>
           <span>
-            Research studio<small>Local prototype</small>
+            {accountName || "Research studio"}
+            <small>
+              {liveContent ? "Authenticated workspace" : "Local prototype"}
+            </small>
           </span>
           <ChevronDown size={14} />
         </button>
@@ -576,7 +606,9 @@ export default function IntelligenceApp() {
           <PanelRightClose size={16} />
         </Button>
       </div>
-      {entity ? (
+      {liveInspector ? (
+        liveInspector
+      ) : entity ? (
         <>
           <div className="inspector-symbol">
             <Network size={25} />
@@ -720,7 +752,9 @@ export default function IntelligenceApp() {
         <LockKeyhole size={13} />
         {demo
           ? "Demonstration material only"
-          : "No research services connected"}
+          : liveContent
+            ? "Private evidence · unverified content"
+            : "No research services connected"}
       </div>
     </aside>
   );
@@ -1303,6 +1337,7 @@ export default function IntelligenceApp() {
   }
 
   function mainContent() {
+    if (liveContent) return liveContent(screen);
     if (screen === "home")
       return (
         <div className="home">
@@ -2166,7 +2201,9 @@ export default function IntelligenceApp() {
           <span className="brand-subtitle">RESEARCH & INTELLIGENCE</span>
         </div>
         <div className="header-actions">
-          <Badge tone="cyan">INTERFACE PREVIEW</Badge>
+          <Badge tone="cyan">
+            {liveContent ? "PRIVATE WORKSPACE" : "INTERFACE PREVIEW"}
+          </Badge>
           <button
             className="command-trigger"
             aria-label="Open command palette"
@@ -2189,26 +2226,32 @@ export default function IntelligenceApp() {
       <div className="demo-banner">
         <span>
           <span className="demo-lozenge" />
-          {demo
-            ? "Demonstration workspace"
-            : "Production preview · no backend connected"}
+          {liveContent
+            ? "Private research workspace"
+            : demo
+              ? "Demonstration workspace"
+              : "Production preview · no backend connected"}
           <span className="demo-banner-detail">
-            {demo
-              ? "Synthetic case material. No live searches or AI calls."
-              : "No results, metrics or progress are simulated."}
+            {liveContent
+              ? "Owned uploads available. Public search and AI analysis are unavailable."
+              : demo
+                ? "Synthetic case material. No live searches or AI calls."
+                : "No results, metrics or progress are simulated."}
           </span>
         </span>
-        <button
-          onClick={() => {
-            setDemo((v) => !v);
-            setSelectedSource(null);
-            setSelectedEntity(null);
-            setReplay(false);
-          }}
-        >
-          {demo ? "View empty production state" : "Explore demonstration"}
-          <ChevronRight size={13} />
-        </button>
+        {!liveContent && (
+          <button
+            onClick={() => {
+              setDemo((v) => !v);
+              setSelectedSource(null);
+              setSelectedEntity(null);
+              setReplay(false);
+            }}
+          >
+            {demo ? "View empty production state" : "Explore demonstration"}
+            <ChevronRight size={13} />
+          </button>
+        )}
       </div>
       <div className="shell-toolbar">
         <span className="micro">{screenNames[screen]}</span>
@@ -2322,7 +2365,9 @@ export default function IntelligenceApp() {
         </div>
         <Command.List>
           <Command.Empty>
-            No matching commands or demonstration reports.
+            {liveMode
+              ? "No matching commands."
+              : "No matching commands or demonstration reports."}
           </Command.Empty>
           <Command.Group heading="WORKSPACE">
             {(Object.keys(screenNames) as Screen[]).map((s) => (
@@ -2337,6 +2382,7 @@ export default function IntelligenceApp() {
             {modes.map((m) => (
               <Command.Item
                 key={m}
+                disabled={liveMode && m !== modes[0]}
                 onSelect={() => {
                   setMode(m);
                   go(m === modes[3] ? "image" : "home");
@@ -2344,6 +2390,7 @@ export default function IntelligenceApp() {
               >
                 <Globe2 size={16} />
                 {m}
+                {liveMode && m !== modes[0] && " · unavailable"}
               </Command.Item>
             ))}
           </Command.Group>
@@ -2358,13 +2405,16 @@ export default function IntelligenceApp() {
               Change theme
             </Command.Item>
             <Command.Item
+              disabled={liveMode}
               onSelect={() => {
                 setAdvanced(true);
                 go("home");
               }}
             >
               <Filter size={16} />
-              Select platforms
+              {liveMode
+                ? "Platform selection unavailable · uploads only"
+                : "Select platforms"}
             </Command.Item>
           </Command.Group>
           {demo && (

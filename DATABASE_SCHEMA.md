@@ -1,5 +1,9 @@
 # Database schema design
 
+## Executed Phase 3 schema
+
+See [DATABASE_MIGRATIONS.md](DATABASE_MIGRATIONS.md) and `services/api/src/lattice/models.py` for the actual 27-table migration contract, roles, constraints and locally verified RLS. The design below is the broader target; embeddings, provider reservations and advanced claim/entity extraction are deferred. UUIDs are currently stored as bounded UUID strings; API UUID validation and composite tenant foreign keys apply. Provider usage stores integer micro-USD constrained to zero in Phase 3. No semantic index is installed.
+
 Proposed PostgreSQL/Supabase schema, 2026-12-08. This is a logical schema and migration contract, not executed SQL. UUID primary keys unless noted; timestamps are `timestamptz` in UTC; money uses `numeric`, never float; token/unit counters use nonnegative `bigint`. Every tenant-owned row has `workspace_id NOT NULL`. No cross-tenant shared source/cache tables initially.
 
 ## Identity and authorization
