@@ -1,5 +1,9 @@
 # Architecture
 
+## Implemented Phase 3 record
+
+The approved interface now uses the core described in [CORE_INFRASTRUCTURE.md](CORE_INFRASTRUCTURE.md). FastAPI/SQLAlchemy/Alembic and PostgreSQL provide the implemented foundation; Supabase production adapters await hosted verification. TanStack Query supplies polling/recovery; a bounded database worker replaces a mandatory external workflow service. Only owned UTF-8 uploads execute. Providers, crawling, entity inference, analytics and monitoring remain deferred. The proposed architecture below remains the longer-term plan, not a claim that every subsystem exists.
+
 Status: proposed, 2026-12-08. Decisions follow the [repository audit](REPOSITORY_AUDIT.md); none of its projects is merged or deployed.
 
 ## System boundary

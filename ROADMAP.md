@@ -1,5 +1,15 @@
 # Implementation roadmap and approval gate
 
+## Current Phase 3 status — 2026-12-08
+
+The user authorized Phase 3 after the planning/interface phases. The application foundation is implemented on `backend`: real development authentication, production Supabase adapters, 27-table PostgreSQL migrations/RLS, private uploads, normalized evidence, durable checkpoint jobs, polling/events and approved-shell integration. Local checks are recorded in [TEST_REPORT.md](TEST_REPORT.md). These results supersede the historical planning-only status below.
+
+Production Supabase credentials, private bucket and email delivery, deployed cookie/CORS behavior, cloud API invocation, retention scheduling and hosting cost acceptance remain unverified external gates. No cloud service was provisioned. The local adapter is explicitly development-only; no inference or public multi-platform collection is enabled.
+
+**Stop after Phase 3 for review.** Phase 4 should qualify provider entitlements, atomic usage reservations, fallback/capability behavior and isolated connector egress before activating any AI or public collection. Preserve unavailable states until real operation tests pass. Deployment approval does not follow merely from a passing local test.
+
+## Historical planning baseline
+
 Status: planning complete pending review, 2026-12-08. **Stop here: do not scaffold, install dependencies, create cloud accounts, deploy, or implement the application without approval of the proposed sequence.** This boundary comes from the user's initial assignment. No dates or effort estimates are promised before the feasibility gates.
 
 ## Recommended sequence

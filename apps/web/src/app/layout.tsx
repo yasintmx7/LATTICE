@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
+import "./live.css";
 export const metadata: Metadata = {
   title: "Lattice — Research & Intelligence",
   description:
-    "An evidence-first intelligence workspace. Explicitly labeled frontend demonstration; no connected research services.",
+    "An evidence-first private research workspace with transparent provenance and capability limits.",
   robots: { index: false, follow: false },
 };
 export default function RootLayout({

@@ -1,5 +1,9 @@
 # Security and privacy design
 
+## Phase 3 implemented controls
+
+Local tests now cover opaque sessions, scrypt development passwords, CSRF/origin checks, forced PostgreSQL RLS, private credential denial, tenant writes/reads, upload validation/signed access/deletion, rate limits and concurrent durable claims. [CORE_INFRASTRUCTURE.md](CORE_INFRASTRUCTURE.md) records exact boundaries and [TEST_REPORT.md](TEST_REPORT.md) distinguishes local evidence from pending hosted verification. Supabase production identity/storage and cloud invoker security are not live-qualified. The requirements below remain the broader threat model, including deferred provider/crawler controls.
+
 Status: requirements and threat model, 2026-12-08; no security controls have been implemented or tested. Follow the test gates in [roadmap](ROADMAP.md). Retrieved websites, posts, feeds, documents, repository content and model outputs are all untrusted input.
 
 ## Assets, actors and trust boundaries

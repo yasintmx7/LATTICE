@@ -1,5 +1,9 @@
 # Deployment and cost feasibility
 
+## Phase 3 deployment artifacts and current decision
+
+The API now has a digest-pinned Python container definition, optional personal Vercel entry point and a manual Supabase Cron/Vault bootstrap. None is deployed. [FREE_TIER_FEASIBILITY.md](FREE_TIER_FEASIBILITY.md) supersedes older numerical limits below, including current Vercel Fluid compute and workflow quotas. [ENVIRONMENT_SETUP.md](ENVIRONMENT_SETUP.md) lists actual account/credential requirements, cookie-domain constraints and verification gates. A strict zero-billing commercial FastAPI hosting path remains unresolved; Cloud Run billing was not enabled.
+
 Reviewed 2026-12-08. No accounts inspected or infrastructure provisioned. Prices/limits below are public documentation observations, not account entitlements or promises. Keep **free without billing**, **free allowance on billable infrastructure**, **expiring trial**, and **paid/persistent infrastructure** separate.
 
 ## Service classification

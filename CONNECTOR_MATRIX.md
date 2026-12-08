@@ -1,5 +1,9 @@
 # Connector matrix
 
+## Implemented Phase 3 exception
+
+The owned-upload connector is implemented and locally tested for workspace-scoped text/CSV/JSON search, extraction, metadata, health and authentication context. It preserves null unknown authors/publication/engagement and actual hashes. Images/PDFs are privately stored but extraction remains unavailable. See [CONNECTOR_SDK.md](CONNECTOR_SDK.md) and [TEST_REPORT.md](TEST_REPORT.md). All public platform rows below remain proposed/unrun; no Agent Reach, Crawl4AI, SearXNG or RSSHub collection is activated.
+
 Reviewed 2026-12-08. Every row is a proposed adapter, not a functioning integration. **Actual local test status for all operations in every row: NOT IMPLEMENTED / NOT RUN.** Official documentation and source-code inspection are research evidence only. No credentials, platform approvals, authorized search instance or target deployment exist in this workspace.
 
 ## Status and activation rules

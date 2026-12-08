@@ -2,6 +2,10 @@
 
 ## Current assignment boundary
 
+Phase 3 implementation record: the backend branch contains a locally verified foundation; consult CORE_INFRASTRUCTURE.md, ENVIRONMENT_SETUP.md and TEST_REPORT.md. Preserve `/demo/` as an explicitly labeled interface review only. Never seed demo data into the authenticated application. Run PostgreSQL tests only through `scripts/test-api.py` against a disposable `_test` database, and do not run its cleanup concurrently with E2E. Production Supabase/storage/invocation checks remain pending credentials and hosting approval. Stop for Phase 3 review before enabling providers or public collection.
+
+Phase 3 update: the user authorizes the core backend/application foundation and frontend integration while preserving the approved interface. Supabase remains the production identity/storage target. The user explicitly approved a real email/password adapter for local development only. Implement on `backend`; do not activate paid inference, collect multiple public platforms, provision cloud accounts, or start Phase 4. Test fixtures remain isolated; real application progress must come from persisted backend events.
+
 Phase 2 update: the user has explicitly authorized the five design documents and an interactive frontend prototype. Implement and test this frontend in `apps/web`, using explicitly labeled, isolated demonstration fixtures. This does not authorize backend integrations, real inference, credentials, paid services or production research. Stop after the interface phase for design approval. The original planning boundary below remains historical context for later backend work.
 
 This workspace is at architecture/planning stage. The user explicitly requested ten planning documents and instructed us to stop before implementation and present the proposed sequence for approval. Do not scaffold an app, install packages, provision/deploy services, acquire API keys or implement product features until the user approves the next phase. Ordinary documentation corrections/review remain within the planning scope. A later explicit user instruction may authorize implementation and supersedes this stage gate.

@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+.local
+.venv
+**/node_modules
+**/.next
+**/out
+**/test-results
+artifacts
