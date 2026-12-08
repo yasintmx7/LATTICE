@@ -1,6 +1,8 @@
 # AI provider matrix and routing policy
 
-Reviewed 2026-12-08. All integrations below are proposed: **no authenticated model discovery, health probe, inference, fallback or quota test has been run**. Service terms change; recheck account, region, model, data handling and current pricing at activation. A model catalog listing is not proof of free entitlement. User-facing Chat subscriptions are not API credits.
+Reviewed 2026-12-08. Phase 4 implements nine transport adapters and a retired GitHub descriptor. **No authenticated live discovery or inference has been run**; isolated adapter and policy tests are reported in AI_EVALUATION_REPORT.md. Service terms change; recheck account, region, model, data handling and pricing at activation. A catalog listing is not free entitlement. Chat subscriptions are not API credits. Historical candidate decisions below are superseded by the implemented strict policy: trial and paid routes are blocked; no trial execution mode is exposed.
+
+Official DeepSeek has an implemented compatible adapter but is paid and excluded from strict routing: [official pricing](https://api-docs.deepseek.com/quick_start/pricing/). The public OpenRouter catalog check found no DeepSeek `:free` model; see the timestamped artifact. No alternative free DeepSeek route was verified.
 
 ## Provider assessment
 

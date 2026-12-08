@@ -53,7 +53,7 @@ async def test_direct_rls_and_constraints(app):
                     )
                 )
             ).all()
-            assert len(rows) == 23
+            assert len(rows) == 29
             assert all(r.relrowsecurity and r.relforcerowsecurity for r in rows)
         assert (await b.get("/v1/providers")).json()["usage"] == []
         assert (

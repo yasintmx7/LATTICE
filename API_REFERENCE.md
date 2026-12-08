@@ -58,3 +58,7 @@ Example body, using a real owned workspace ID rather than this illustrative UUID
 ```
 
 No public credential endpoints, arbitrary fetch endpoints, SQL endpoints, inference endpoints or fabricated output endpoints exist. Authenticated data APIs remain the authority even though the frontend is a static client application.
+
+## Phase 4 update - 2026-12-08
+
+The optional AI gateway is implemented. See AI_ARCHITECTURE.md, AI_PROVIDER_SETUP.md, AI_SECURITY.md and AI_EVALUATION_REPORT.md for current behavior. Current schema: 33 tables, migration head 0006_ai_quota. Authenticated /v1/ai routes cover providers/credentials/configuration, metadata tests, job budgets, requests/events/cancellation, bounded tools and usage. Generated OpenAPI is authoritative. Earlier empty-AI and 27-table statements describe historical Phase 3. No live inference is verified.

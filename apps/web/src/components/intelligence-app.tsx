@@ -556,7 +556,7 @@ export default function IntelligenceApp({
             Zero-cost policy
             <small>
               {liveContent
-                ? "Private workspace · no AI calls"
+                ? "Private workspace · free-only policy"
                 : "No services connected"}
             </small>
           </span>
@@ -2233,7 +2233,7 @@ export default function IntelligenceApp({
               : "Production preview · no backend connected"}
           <span className="demo-banner-detail">
             {liveContent
-              ? "Owned uploads available. Public search and AI analysis are unavailable."
+              ? "Owned sources · AI requires verified free-only access. Public collection is unavailable."
               : demo
                 ? "Synthetic case material. No live searches or AI calls."
                 : "No results, metrics or progress are simulated."}

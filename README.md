@@ -52,3 +52,6 @@ Checks: `npm run lint`, `npm run typecheck`, and `npm run build`.
 | `backend` | Phase 3 application foundation and frontend integration |
 
 Branches began from the initial approved interface snapshot. Phase 3 work is on `backend`; merging to `main` and activating cloud services remain separate review steps. Phase 4 AI and multi-platform collection are not started.
+# Phase 4 AI gateway
+
+Optional provider controls now support nine adapters with strict free-only admission. No AI credentials are required for uploaded-source research. Start with [AI_PROVIDER_SETUP.md](AI_PROVIDER_SETUP.md), review [AI_EVALUATION_REPORT.md](AI_EVALUATION_REPORT.md), and keep all provider keys server-side. Live inference remains unverified. The historical Phase 3 notes below describe the foundation; current schema has 33 tables and migration head `0006_ai_quota`.

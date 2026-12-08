@@ -145,7 +145,9 @@ class Worker:
         if stage == "planning":
             event(db, job, "research_started")
             limitations = [f"Connector {p} unavailable" for p, c in selected if not c]
-            limitations.append("No generative synthesis or entity inference in Phase 3")
+            limitations.append(
+                "This upload workflow does not run automatic synthesis; optional bounded AI tasks are available through AI infrastructure"
+            )
             if any(i["kind"] not in {"text", "keyword", "document", "image"} for i in req["inputs"]):
                 limitations.append("Public identity, URL, company and blockchain collection is unavailable")
             if req.get("date_from") or req.get("date_to") or req["include_domains"] or req["exclude_domains"]:
@@ -247,7 +249,12 @@ class Worker:
         elif stage == "processing":
             event(db, job, "evidence_processed", operation="sha256_and_provenance_validation")
         elif stage == "analyzing":
-            event(db, job, "analysis_unavailable", reason="No AI or entity extraction integrated")
+            event(
+                db,
+                job,
+                "analysis_unavailable",
+                reason="Automatic analysis is disabled for this deterministic upload workflow",
+            )
         elif stage == "generating_report":
             ids = list(
                 await db.scalars(select(SearchResult.evidence_id).where(SearchResult.job_id == job.id))
@@ -275,6 +282,8 @@ class Worker:
 
 
 async def run_once():
+    from .ai.execution import Executor
+    from .ai.service import AIService
     from .config import get_settings
     from .db import Database
     from .retention import maintenance
@@ -283,10 +292,13 @@ async def run_once():
     settings = get_settings()
     database = Database(settings)
     worker = Worker(database, settings, PrivateStorage(settings))
+    ai = Executor(AIService(settings, database))
     count = 0
     try:
         for _ in range(settings.worker_batch_size):
-            if not await worker.tick():
+            research_tick = await worker.tick()
+            ai_tick = await ai.tick()
+            if not research_tick and not ai_tick:
                 break
             count += 1
         await maintenance(database, PrivateStorage(settings))

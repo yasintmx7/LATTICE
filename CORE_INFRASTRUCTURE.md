@@ -59,3 +59,7 @@ URL inputs are syntactically validated against local/private/ambiguous targets. 
 The authenticated application defaults to real empty state. `/demo/` retains the approved labeled fictional interface and exports; no demo fixture is inserted into the database. Public internet collection, AI synthesis, OCR, entity extraction, monitoring and collection membership editing remain visibly unavailable. The Phase 3 report is an evidence manifest, not an intelligence conclusion.
 
 See [environment setup](ENVIRONMENT_SETUP.md), [lifecycle](RESEARCH_JOB_LIFECYCLE.md), [free-tier assessment](FREE_TIER_FEASIBILITY.md) and [verification](TEST_REPORT.md).
+
+## Phase 4 update - 2026-12-08
+
+The optional AI gateway is implemented. See AI_ARCHITECTURE.md, AI_PROVIDER_SETUP.md, AI_SECURITY.md and AI_EVALUATION_REPORT.md for current behavior. Current schema: 33 tables, migration head 0006_ai_quota. Authenticated /v1/ai routes cover providers/credentials/configuration, metadata tests, job budgets, requests/events/cancellation, bounded tools and usage. Generated OpenAPI is authoritative. Earlier empty-AI and 27-table statements describe historical Phase 3. No live inference is verified.

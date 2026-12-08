@@ -22,6 +22,7 @@ import {
   Upload,
 } from "lucide-react";
 import IntelligenceApp from "./intelligence-app";
+import AIControlCenter from "./ai-control-center";
 import { Button } from "./ui/button";
 import {
   api,
@@ -364,7 +365,9 @@ function Workspace({
       ),
     onSuccess: (data) => {
       setActive({ ...data.investigation, job: data.job });
-      setNotice("Research queued. Waiting for the research service.");
+      setNotice(
+        "Investigation created. Open its execution view to follow progress.",
+      );
       void cache.invalidateQueries({ queryKey: ["investigations"] });
       location.hash = "execution";
     },
@@ -510,8 +513,9 @@ function Workspace({
               </div>
             </form>
             <p className="composer-footnote">
-              No AI calls. Public search, OCR and PDF text extraction are
-              unavailable in this phase.
+              Upload research works without AI. Configure providers for optional
+              analysis. Public search, OCR and PDF text extraction are
+              unavailable.
             </p>
           </section>
           <FilePanel
@@ -886,20 +890,8 @@ function Workspace({
       )}
       {screen === "providers" && (
         <section>
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">CONNECTOR & PROVIDER REGISTRY</div>
-              <h1>Research infrastructure</h1>
-            </div>
-          </div>
-          <div className="live-card">
-            <ShieldCheck />
-            <h2>Zero-cost mode enforced</h2>
-            <p>
-              AI models are unavailable. Research uses your own source files. No
-              inference charges are incurred.
-            </p>
-          </div>
+          <AIControlCenter session={session} />
+          <h2>Data connector availability</h2>
           {connectors.data?.map((c) => (
             <article className="live-card" key={c.id}>
               <h2>

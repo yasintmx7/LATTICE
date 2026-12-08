@@ -19,6 +19,9 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from .ai.api import router as ai_router
+from .ai.execution import Executor
+from .ai.service import AIService
 from .auth import AuthService
 from .config import get_settings
 from .connectors import connector_catalog
@@ -34,7 +37,6 @@ from .models import (
     Job,
     Profile,
     ProviderConfig,
-    ProviderUsage,
     RateBucket,
     Report,
     ResearchEvent,
@@ -44,7 +46,6 @@ from .models import (
     Workspace,
     new_id,
 )
-from .providers import ProviderRegistry
 from .retention import invalidate_upload, maintenance
 from .schemas import (
     AuthInput,
@@ -77,6 +78,8 @@ def create_app(settings=None):
     auth = AuthService(settings, database)
     storage = PrivateStorage(settings)
     worker = Worker(database, settings, storage)
+    ai = AIService(settings, database)
+    ai_executor = Executor(ai)
 
     @asynccontextmanager
     async def lifespan(app):
@@ -91,6 +94,8 @@ def create_app(settings=None):
         lifespan=lifespan,
     )
     app.state.database, app.state.worker, app.state.settings = database, worker, settings
+    app.state.ai, app.state.ai_executor = ai, ai_executor
+    app.include_router(ai_router(ai, auth))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
@@ -237,7 +242,8 @@ def create_app(settings=None):
             "version": "0.3.0",
             "auth_mode": settings.auth_mode,
             "storage_mode": settings.storage_mode,
-            "ai_available": False,
+            "ai_available": None,
+            "ai_gateway_status": "ready",
             "worker": "requires bounded invocation",
         }
 
@@ -453,11 +459,11 @@ def create_app(settings=None):
     async def providers(request: Request):
         p = await auth.principal(request)
         async with database.session("lattice_api", p.user_id) as db:
-            return {
-                **ProviderRegistry().catalog(),
-                "configurations": [serialize(x) for x in await db.scalars(select(ProviderConfig))],
-                "usage": [serialize(x) for x in await db.scalars(select(ProviderUsage).limit(100))],
-            }
+            workspace = await db.scalar(select(Workspace).order_by(Workspace.created_at).limit(1))
+            if not workspace:
+                raise AppError("NOT_FOUND", "Workspace unavailable", 404)
+            identifier = workspace.id
+        return await ai.catalog(p.user_id, identifier)
 
     @app.put("/v1/providers/{provider_id}")
     async def provider_config(provider_id: str, data: ProviderConfiguration, request: Request):
@@ -648,13 +654,24 @@ def create_app(settings=None):
             if not await worker.tick():
                 break
             count += 1
+        ai_ticks = int(await ai_executor.tick()) if time.monotonic() - started < 10 else 0
         try:
             purged = await asyncio.wait_for(
                 maintenance(database, storage), timeout=max(0.1, 40 - (time.monotonic() - started))
             )
         except TimeoutError:
-            return {"committed_ticks": count, "purged_files": None, "maintenance_pending": True}
-        return {"committed_ticks": count, "purged_files": purged, "maintenance_pending": False}
+            return {
+                "committed_ticks": count,
+                "ai_ticks": ai_ticks,
+                "purged_files": None,
+                "maintenance_pending": True,
+            }
+        return {
+            "committed_ticks": count,
+            "ai_ticks": ai_ticks,
+            "purged_files": purged,
+            "maintenance_pending": False,
+        }
 
     original_openapi = app.openapi
 

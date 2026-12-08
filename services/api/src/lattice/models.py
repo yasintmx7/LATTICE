@@ -273,15 +273,110 @@ class ProviderConfig(Tenant, Base):
     priority: Mapped[int] = mapped_column(Integer, default=0)
     capabilities: Mapped[list] = mapped_column(JSON, default=list)
     model_ids: Mapped[list] = mapped_column(JSON, default=list)
+    data_consent: Mapped[bool] = mapped_column(Boolean, default=False)
+    key_source: Mapped[str] = mapped_column(String(20), default="byok")
 
 
 class ProviderCredential(Record, Base):
     __tablename__ = "provider_credentials"
-    __table_args__ = {"schema": "app_private"}
+    __table_args__ = (UniqueConstraint("workspace_id", "provider_id"), {"schema": "app_private"})
     workspace_id: Mapped[str] = mapped_column(ForeignKey("public.workspaces.id", ondelete="CASCADE"))
     provider_id: Mapped[str] = mapped_column(String(60))
     encrypted_value: Mapped[bytes] = mapped_column(LargeBinary)
     key_version: Mapped[int] = mapped_column(Integer, default=1)
+    suffix: Mapped[str] = mapped_column(String(4), default="")
+    account_id: Mapped[str | None] = mapped_column(String(32))
+    scope_hash: Mapped[str] = mapped_column(String(64), default="")
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    tested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    test_status: Mapped[str] = mapped_column(String(40), default="untested")
+
+
+class AIModel(Tenant, Base):
+    __tablename__ = "ai_models"
+    __table_args__ = scoped(UniqueConstraint("workspace_id", "provider_id", "model_id"))
+    provider_id: Mapped[str] = mapped_column(String(60))
+    model_id: Mapped[str] = mapped_column(String(200))
+    metadata_json: Mapped[dict] = mapped_column(JSON)
+    discovered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cooldown_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failures: Mapped[int] = mapped_column(Integer, default=0)
+    credential_scope_hash: Mapped[str] = mapped_column(String(64), default="")
+
+
+class AIBudget(Tenant, Base):
+    __tablename__ = "ai_budgets"
+    __table_args__ = scoped(parent("job_id", "research_jobs"), UniqueConstraint("job_id"))
+    job_id: Mapped[str] = mapped_column(String(36))
+    limits: Mapped[dict] = mapped_column(JSON)
+
+
+class AITask(Tenant, Base):
+    __tablename__ = "ai_tasks"
+    __table_args__ = scoped(
+        parent("job_id", "research_jobs"),
+        UniqueConstraint("workspace_id", "idempotency_key"),
+        Index("ix_ai_tasks_due", "status", "next_attempt_at"),
+    )
+    user_id: Mapped[str] = mapped_column(ForeignKey("public.profiles.id", ondelete="CASCADE"))
+    job_id: Mapped[str] = mapped_column(String(36))
+    request: Mapped[dict] = mapped_column(JSON)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    idempotency_key: Mapped[str] = mapped_column(String(100))
+    status: Mapped[str] = mapped_column(String(30), default="queued")
+    deadline_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    lease_token: Mapped[str | None] = mapped_column(String(36))
+    leased_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    result: Mapped[dict | None] = mapped_column(JSON)
+    error_code: Mapped[str | None] = mapped_column(String(80))
+    cache_hit: Mapped[bool] = mapped_column(Boolean, default=False)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AIAttempt(Tenant, Base):
+    __tablename__ = "ai_attempts"
+    __table_args__ = scoped(
+        parent("task_id", "ai_tasks"),
+        parent("job_id", "research_jobs"),
+        Index("ix_ai_attempt_scope_time", "scope_hash", "created_at"),
+    )
+    task_id: Mapped[str] = mapped_column(String(36))
+    job_id: Mapped[str] = mapped_column(String(36))
+    user_id: Mapped[str] = mapped_column(ForeignKey("public.profiles.id", ondelete="CASCADE"))
+    provider_id: Mapped[str] = mapped_column(String(60))
+    model_id: Mapped[str] = mapped_column(String(200))
+    scope_hash: Mapped[str] = mapped_column(String(64))
+    quota_scope_hash: Mapped[str] = mapped_column(String(64), default="")
+    status: Mapped[str] = mapped_column(String(30), default="dispatching")
+    reserved_input: Mapped[int] = mapped_column(Integer)
+    reserved_output: Mapped[int] = mapped_column(Integer)
+    input_tokens: Mapped[int | None] = mapped_column(Integer)
+    output_tokens: Mapped[int | None] = mapped_column(Integer)
+    total_tokens: Mapped[int | None] = mapped_column(Integer)
+    usage_source: Mapped[str] = mapped_column(String(30), default="uncertain")
+    latency_ms: Mapped[int | None] = mapped_column(Integer)
+    error_category: Mapped[str | None] = mapped_column(String(40))
+    retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    estimated_cost_microusd: Mapped[int] = mapped_column(Integer, default=0)
+    reported_cost_microusd: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class AICache(Tenant, Base):
+    __tablename__ = "ai_cache"
+    __table_args__ = scoped(UniqueConstraint("workspace_id", "cache_key"))
+    cache_key: Mapped[str] = mapped_column(String(64))
+    response: Mapped[dict] = mapped_column(JSON)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class AIChunk(Tenant, Base):
+    __tablename__ = "ai_chunks"
+    __table_args__ = scoped(parent("task_id", "ai_tasks"), UniqueConstraint("task_id", "sequence"))
+    task_id: Mapped[str] = mapped_column(String(36))
+    sequence: Mapped[int] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text)
 
 
 class ProviderUsage(Tenant, Base):
@@ -291,6 +386,7 @@ class ProviderUsage(Tenant, Base):
     input_tokens: Mapped[int | None] = mapped_column(BigInteger)
     output_tokens: Mapped[int | None] = mapped_column(BigInteger)
     cost_microusd: Mapped[int] = mapped_column(BigInteger, default=0)
+    cost_source: Mapped[str] = mapped_column(String(40), default="unknown")
 
 
 class Monitor(Tenant, Base):
