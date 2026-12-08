@@ -106,6 +106,11 @@ type Tab =
   | "Analytics"
   | "Evidence"
   | "Report";
+type PublicSearchResult = {
+  query: string;
+  retrieved_at: string;
+  results: { id: number; title: string; url: string; extract: string }[];
+};
 const screenNames: Record<Screen, string> = {
   home: "New investigation",
   workspace: "Investigation workspace",
@@ -196,10 +201,12 @@ export default function IntelligenceApp({
   accountName,
   livePreferences,
   liveInspector,
+  publicSearch = false,
 }: {
   liveContent?: (screen: string) => ReactNode;
   liveInspector?: ReactNode;
   accountName?: string;
+  publicSearch?: boolean;
   livePreferences?: {
     theme?: string;
     density?: string;
@@ -213,7 +220,7 @@ export default function IntelligenceApp({
   );
   const [screen, setScreen] = useState<Screen>("home");
   const [tab, setTab] = useState<Tab>("Overview");
-  const [demo, setDemo] = useState(!liveContent);
+  const [demo, setDemo] = useState(!liveContent && !publicSearch);
   const liveMode = Boolean(liveContent);
   const [query, setQuery] = useState("");
   const [mode, setMode] = useState(modes[0]);
@@ -224,6 +231,9 @@ export default function IntelligenceApp({
   const [depth, setDepth] = useState("Balanced");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [message, setMessage] = useState("");
+  const [liveSearchResult, setLiveSearchResult] =
+    useState<PublicSearchResult | null>(null);
+  const [liveSearchLoading, setLiveSearchLoading] = useState(false);
   const [selectedSource, setSelectedSource] = useState<Source | null>(null);
   const [selectedEntity, setSelectedEntity] = useState<string | null>(null);
   const [leftVisible, setLeftVisible] = useState(true);
@@ -367,7 +377,72 @@ export default function IntelligenceApp({
     if (window.matchMedia("(max-width: 1000px)").matches)
       evidenceDialog.current?.showModal();
   }
+  async function runPublicSearch() {
+    const searchQuery = query.trim();
+    if (searchQuery.length < 2) {
+      setMessage("Enter at least two characters to search.");
+      composerRef.current?.focus();
+      return;
+    }
+    if (attachments.length) {
+      setMessage("Live search currently accepts text questions only.");
+      return;
+    }
+    setLiveSearchLoading(true);
+    setLiveSearchResult(null);
+    setMessage("");
+    try {
+      const endpoint = new URL("https://en.wikipedia.org/w/api.php");
+      endpoint.searchParams.set("action", "query");
+      endpoint.searchParams.set("generator", "search");
+      endpoint.searchParams.set("gsrsearch", searchQuery.slice(0, 256));
+      endpoint.searchParams.set("gsrnamespace", "0");
+      endpoint.searchParams.set("gsrlimit", "8");
+      endpoint.searchParams.set("prop", "extracts|info");
+      endpoint.searchParams.set("inprop", "url");
+      endpoint.searchParams.set("exintro", "1");
+      endpoint.searchParams.set("explaintext", "1");
+      endpoint.searchParams.set("exchars", "1000");
+      endpoint.searchParams.set("format", "json");
+      endpoint.searchParams.set("origin", "*");
+      const response = await fetch(endpoint, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!response.ok) throw new Error("Wikipedia search is temporarily unavailable.");
+      const data = await response.json();
+      const results = Object.values(data.query?.pages || {})
+        .sort((a: any, b: any) => (a.index || 0) - (b.index || 0))
+        .map((page: any) => ({
+          id: page.pageid,
+          title: page.title,
+          url: page.fullurl,
+          extract: page.extract || "No article summary is available.",
+        }))
+        .filter((item) => item.id && item.title && item.url);
+      setLiveSearchResult({
+        query: searchQuery,
+        retrieved_at: new Date().toISOString(),
+        results,
+      });
+      go("results");
+    } catch (error) {
+      setMessage(
+        error instanceof Error && error.name === "TimeoutError"
+          ? "Wikipedia search timed out. Try again."
+          : error instanceof Error
+            ? error.message
+            : "Live search failed. Try again.",
+      );
+    } finally {
+      setLiveSearchLoading(false);
+    }
+  }
   function startDemo() {
+    if (publicSearch && !demo) {
+      void runPublicSearch();
+      return;
+    }
     if (!query.trim() && !attachments.length) {
       setMessage("Add a question, keyword, URL or local attachment to begin.");
       composerRef.current?.focus();
@@ -820,39 +895,57 @@ export default function IntelligenceApp({
         )}
         <div className="composer-toolbar">
           <div className="composer-tools">
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Attach local files"
-              onClick={() => fileInput.current?.click()}
-            >
-              <Paperclip size={18} />
-            </Button>
-            <span className="toolbar-rule" />
-            <label className="select-with-icon">
-              <Globe2 size={15} />
-              <select
-                aria-label="Research mode"
-                value={mode}
-                onChange={(e) => setMode(e.target.value)}
+            {!(publicSearch && !demo) && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Attach local files"
+                onClick={() => fileInput.current?.click()}
               >
-                {modes.map((m) => (
-                  <option key={m}>{m}</option>
-                ))}
-              </select>
-            </label>
-            <Button
-              variant="ghost"
-              className={advanced ? "is-selected" : ""}
-              aria-label="Advanced research controls"
-              onClick={() => setAdvanced((v) => !v)}
-            >
-              <SlidersHorizontal size={16} />
-              <span className="desktop-label">Controls</span>
-            </Button>
+                <Paperclip size={18} />
+              </Button>
+            )}
+            <span className="toolbar-rule" />
+            {publicSearch && !demo ? (
+              <span className="select-with-icon">
+                <Globe2 size={15} /> English Wikipedia
+              </span>
+            ) : (
+              <>
+                <label className="select-with-icon">
+                  <Globe2 size={15} />
+                  <select
+                    aria-label="Research mode"
+                    value={mode}
+                    onChange={(e) => setMode(e.target.value)}
+                  >
+                    {modes.map((m) => (
+                      <option key={m}>{m}</option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  variant="ghost"
+                  className={advanced ? "is-selected" : ""}
+                  aria-label="Advanced research controls"
+                  onClick={() => setAdvanced((v) => !v)}
+                >
+                  <SlidersHorizontal size={16} />
+                  <span className="desktop-label">Controls</span>
+                </Button>
+              </>
+            )}
           </div>
-          <Button onClick={startDemo} aria-label="Run demonstration research">
-            <span>{compact ? "Investigate" : "Investigate"}</span>
+          <Button
+            onClick={startDemo}
+            disabled={liveSearchLoading}
+            aria-label={
+              publicSearch && !demo
+                ? "Run live Wikipedia search"
+                : "Run demonstration research"
+            }
+          >
+            <span>{liveSearchLoading ? "Searching…" : "Investigate"}</span>
             <Search size={16} />
           </Button>
         </div>
@@ -1338,6 +1431,53 @@ export default function IntelligenceApp({
 
   function mainContent() {
     if (liveContent) return liveContent(screen);
+    if (
+      publicSearch &&
+      !demo &&
+      screen === "results" &&
+      liveSearchResult
+    )
+      return (
+        <section className="public-search-results" id="main-content">
+          <div className="eyebrow">LIVE SEARCH · ENGLISH WIKIPEDIA</div>
+          <div className="public-search-heading">
+            <div>
+              <h1>Results for “{liveSearchResult.query}”</h1>
+              <p>
+                {liveSearchResult.results.length} article matches · retrieved{" "}
+                {new Date(liveSearchResult.retrieved_at).toLocaleString()}
+              </p>
+            </div>
+            <Button variant="secondary" onClick={() => go("home")}>
+              New search
+            </Button>
+          </div>
+          <p className="public-search-scope">
+            These are live English Wikipedia matches and article extracts, not
+            an AI-written answer. Open each source to verify details.
+          </p>
+          {liveSearchResult.results.length ? (
+            liveSearchResult.results.map((result, index) => (
+              <article className="public-search-result" key={result.id}>
+                <div className="eyebrow">SOURCE {index + 1} · WIKIPEDIA</div>
+                <h2>
+                  <a href={result.url} target="_blank" rel="noreferrer">
+                    {result.title}
+                  </a>
+                </h2>
+                <p>{result.extract}</p>
+                <a href={result.url} target="_blank" rel="noreferrer">
+                  Open source <ExternalLink size={13} />
+                </a>
+              </article>
+            ))
+          ) : (
+            <Empty title="No matching articles">
+              Try a different phrase or a more specific topic.
+            </Empty>
+          )}
+        </section>
+      );
     if (screen === "home")
       return (
         <div className="home">
@@ -1367,13 +1507,21 @@ export default function IntelligenceApp({
             <div className="composer-footnote">
               <span>
                 <LockKeyhole size={12} />
-                Local prototype · no live research
+                {publicSearch && !demo
+                ? "Live Wikipedia search · no AI synthesis"
+                  : "Local prototype · no live research"}
               </span>
               <span>
                 Enter to investigate <kbd>↵</kbd>
               </span>
             </div>
-            <div className="quick-modes">
+            {publicSearch && !demo ? (
+              <p className="inline-note">
+                Queries are sent to the English Wikipedia API. Don’t enter
+                private or sensitive information.
+              </p>
+            ) : (
+              <div className="quick-modes">
               {[
                 { label: "Deep research", value: modes[1], icon: Telescope },
                 {
@@ -1396,7 +1544,8 @@ export default function IntelligenceApp({
                   {m.label}
                 </button>
               ))}
-            </div>
+              </div>
+            )}
           </section>
           <section className="home-lower">
             <div className="section-heading">
@@ -1424,8 +1573,9 @@ export default function IntelligenceApp({
               </button>
             ) : (
               <p className="inline-note">
-                Your investigations will appear here. No production research has
-                been created.
+                {publicSearch
+                  ? "Searches use the public English Wikipedia index and are not stored by Lattice. Do not enter private information."
+                  : "Your investigations will appear here. No production research has been created."}
               </p>
             )}
             <div className="source-status-row">
@@ -1435,7 +1585,11 @@ export default function IntelligenceApp({
                 <Network size={15} />
                 <BookOpen size={15} />
                 <Radio size={15} />
-                <span>0 verified connectors</span>
+                <span>
+                  {publicSearch && !demo
+                    ? "Wikipedia live search"
+                    : "0 verified connectors"}
+                </span>
               </div>
               <button
                 onClick={() => {
@@ -2202,7 +2356,11 @@ export default function IntelligenceApp({
         </div>
         <div className="header-actions">
           <Badge tone="cyan">
-            {liveContent ? "PRIVATE WORKSPACE" : "INTERFACE PREVIEW"}
+            {liveContent
+              ? "PRIVATE WORKSPACE"
+              : publicSearch && !demo
+                ? "LIVE SEARCH"
+                : "INTERFACE PREVIEW"}
           </Badge>
           {!liveContent && (
             <a className="btn btn-secondary" href="/account/">
@@ -2233,12 +2391,16 @@ export default function IntelligenceApp({
           <span className="demo-lozenge" />
           {liveContent
             ? "Private research workspace"
+            : publicSearch && !demo
+              ? "Live Wikipedia search"
             : demo
               ? "Demonstration workspace"
               : "Production preview · no backend connected"}
           <span className="demo-banner-detail">
             {liveContent
               ? "Owned sources · AI requires verified free-only access. Public collection is unavailable."
+              : publicSearch && !demo
+                ? "Search queries go to English Wikipedia. Results are live article matches, not AI-generated research."
               : demo
                 ? "Synthetic case material. No live searches or AI calls."
                 : "No results, metrics or progress are simulated."}
@@ -2248,12 +2410,20 @@ export default function IntelligenceApp({
           <button
             onClick={() => {
               setDemo((v) => !v);
+              setLiveSearchResult(null);
+              setAttachments([]);
+              setScreen("home");
+              location.hash = "home";
               setSelectedSource(null);
               setSelectedEntity(null);
               setReplay(false);
             }}
           >
-            {demo ? "View empty production state" : "Explore demonstration"}
+            {demo
+              ? publicSearch
+                ? "Use live search"
+                : "View empty production state"
+              : "Explore demonstration"}
             <ChevronRight size={13} />
           </button>
         )}
