@@ -2204,6 +2204,11 @@ export default function IntelligenceApp({
           <Badge tone="cyan">
             {liveContent ? "PRIVATE WORKSPACE" : "INTERFACE PREVIEW"}
           </Badge>
+          {!liveContent && (
+            <a className="btn btn-secondary" href="/account/">
+              Sign in
+            </a>
+          )}
           <button
             className="command-trigger"
             aria-label="Open command palette"

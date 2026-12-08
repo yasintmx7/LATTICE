@@ -1,5 +1,12 @@
 import type { components } from "./generated-api";
-export const API = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+const configuredApi = process.env.NEXT_PUBLIC_API_URL;
+const localBrowser =
+  typeof window !== "undefined" &&
+  (window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1");
+export const API =
+  configuredApi ||
+  (localBrowser ? "http://127.0.0.1:8000" : "");
 export class ApiError extends Error {
   constructor(
     public status: number,
