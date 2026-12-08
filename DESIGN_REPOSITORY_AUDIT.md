@@ -1,0 +1,32 @@
+# Design repository audit
+
+Reviewed 2026-12-08, before interface implementation. Repository pages, license files and documentation were inspected via web tools; selected npm package versions/peer compatibility were queried directly. No complete template is copied. Exact installed versions are locked in `apps/web/package-lock.json`; installed license inventory is recorded with validation. Research does not certify every optional extension or paid product from an organization.
+
+| Requested repository | License / compatibility assessment | Decision |
+| --- | --- | --- |
+| [shadcn/ui](https://github.com/shadcn-ui/ui) · [license](https://raw.githubusercontent.com/shadcn-ui/ui/main/LICENSE.md) · [Next setup](https://ui.shadcn.com/docs/installation/next) | MIT source components; React/Tailwind patterns fit Next.js. No mandatory hosted product | Use owned shadcn-style primitives and accessible composition; no dashboard template or bulk registry install |
+| [Magic UI](https://github.com/magicuidesign/magicui) · [license](https://raw.githubusercontent.com/magicuidesign/magicui/main/LICENSE.md) | MIT open components; animation components often introduce Motion dependencies; paid offerings separate | Reference only; subtle CSS meets needs without extra effects |
+| [Aceternity requested repo](https://github.com/aceternity/ui) · [documentation](https://ui.aceternity.com/) | Requested GitHub URL could not be retrieved; docs include free and paid templates. No blanket license verification possible from that URL | Reject adoption; no code copied or package installed, licensing unresolved |
+| [Motion](https://github.com/motiondivision/motion) · [license](https://raw.githubusercontent.com/motiondivision/motion/main/LICENSE.md) | MIT core, React-compatible; premium services separate | Defer; CSS transitions and reduced-motion handling suffice |
+| [React Flow](https://github.com/xyflow/xyflow) · [license](https://raw.githubusercontent.com/xyflow/xyflow/main/LICENSE) · [docs](https://reactflow.dev/learn) | MIT core; `@xyflow/react` 13.0.3 peers React ≥18. Pro examples are not required | **Primary graph**: typed custom nodes, selection, pan/zoom, evidence inspector, keyboard support; owned bounded layout |
+| [Cytoscape.js](https://github.com/cytoscape/cytoscape.js) · [license](https://raw.githubusercontent.com/cytoscape/cytoscape.js/master/LICENSE) | MIT, strong graph analysis/layouts; imperative integration | Reject duplicate graph runtime; revisit only for measured algorithmic needs |
+| [Sigma.js](https://github.com/jacomyal/sigma.js) · [license](https://raw.githubusercontent.com/jacomyal/sigma.js/main/LICENSE.txt) | MIT; WebGL and graph-model dependencies; suited to large networks | Defer; small evidence graph needs readable interactive nodes rather than huge-network rendering |
+| [Recharts](https://github.com/recharts/recharts) · [license](https://raw.githubusercontent.com/recharts/recharts/main/LICENSE) | MIT; 3.11.3 peers include React 19 and matching `react-is` | **Primary charting**: lazy-loaded React charts and accessible tabular equivalents |
+| [Apache ECharts](https://github.com/apache/echarts) · [license](https://raw.githubusercontent.com/apache/echarts/master/LICENSE) | Apache-2.0; broad imperative chart runtime, notice obligations | Reject duplicate charting library; unnecessary bundle/adapter surface |
+| [MapLibre GL](https://github.com/maplibre/maplibre-gl-js) · [license](https://raw.githubusercontent.com/maplibre/maplibre-gl-js/main/LICENSE.txt) | BSD-3-Clause plus bundled notices; map tiles/styles/data have separate licenses/costs | Defer: no verified geographic evidence/tile entitlement. Show honest empty geography view |
+| [deck.gl](https://github.com/visgl/deck.gl) · [license](https://raw.githubusercontent.com/visgl/deck.gl/master/LICENSE) | MIT core; WebGL visualization framework | Defer: no geospatial volumes justify GPU stack |
+| [Lucide](https://github.com/lucide-icons/lucide) · [license](https://raw.githubusercontent.com/lucide-icons/lucide/main/LICENSE) | ISC with MIT attribution for Feather-derived icons; `lucide-react` supports selected React runtime | Select tree-shaken named icon imports; preserve license notices |
+| [TanStack Table](https://github.com/TanStack/table) · [license](https://raw.githubusercontent.com/TanStack/table/main/LICENSE) | MIT headless table, React adapter available | Defer; current bounded/paginated source list uses semantic table/list and owned filters |
+| [cmdk](https://github.com/pacocoursey/cmdk) → [dip/cmdk](https://github.com/dip/cmdk) · [license](https://raw.githubusercontent.com/dip/cmdk/main/LICENSE.md) | MIT, 1.1.1 React 18/19 peers, accessible unstyled command UI using dialog primitives | Select for global command system and filtering |
+| [React Resizable Panels](https://github.com/bvaughn/react-resizable-panels) | npm reports MIT; 4.27.2 React 18/19 peers. Use current Group/Panel/Separator API, not old PanelGroup examples | Select for keyboard/pointer pane resize and imperative collapse |
+| [Geist Font](https://github.com/vercel/geist-font) | Package reports SIL Open Font License; local Sans/Mono assets avoid CDN dependency | Select locally bundled font; retain installed font license |
+
+## Dependency choices and verification
+
+Next.js 16.5.1 requires Node ≥20.9 and accepts React 19; local Node 24 meets engine requirement. React 19.3.1, React DOM and react-is use the same version. CSS uses Tailwind v4; no animation library required. The lockfile, npm dependency resolution, TypeScript and production build are the final compatibility evidence; web documentation alone is insufficient. No force/legacy-peer-deps bypass is permitted. Use strict exact direct versions and review npm audit results before completion.
+
+Additional tiny utility dependencies may support shadcn-style variant classes; every installed dependency must be used. Graph and charts are dynamically imported; no map library or separate graph layout package is installed. Automatic layout is an owned deterministic layered/radial layout for the bounded demonstration graph, not a general graph-analysis claim.
+
+## Remaining blockers
+
+Backend/capability approval, current provider model discovery, actual connector operation tests, image services, geographic data/tile rights, cloud hosting and secret endpoints remain outside this phase. No paid design assets or vendor APIs are needed. This phase is implemented locally for design review; production deployment and backend integration remain pending approval.

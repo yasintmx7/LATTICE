@@ -1,0 +1,80 @@
+[
+  {
+    "name": "@xyflow/react",
+    "version": "13.0.3",
+    "license": "MIT",
+    "expected": "13.0.3"
+  },
+  {
+    "name": "class-variance-authority",
+    "version": "0.7.1",
+    "license": "Apache-2.0",
+    "expected": "0.7.1"
+  },
+  {
+    "name": "clsx",
+    "version": "2.1.1",
+    "license": "MIT",
+    "expected": "2.1.1"
+  },
+  {
+    "name": "cmdk",
+    "version": "1.1.1",
+    "license": "MIT",
+    "expected": "1.1.1"
+  },
+  {
+    "name": "geist",
+    "version": "1.9.2",
+    "license": "SIL OPEN FONT LICENSE",
+    "expected": "1.9.2"
+  },
+  {
+    "name": "lucide-react",
+    "version": "1.89.0",
+    "license": "ISC",
+    "expected": "1.89.0"
+  },
+  {
+    "name": "next",
+    "version": "16.5.1",
+    "license": "MIT",
+    "expected": "16.5.1"
+  },
+  {
+    "name": "react",
+    "version": "19.3.1",
+    "license": "MIT",
+    "expected": "19.3.1"
+  },
+  {
+    "name": "react-dom",
+    "version": "19.3.1",
+    "license": "MIT",
+    "expected": "19.3.1"
+  },
+  {
+    "name": "react-is",
+    "version": "19.3.1",
+    "license": "MIT",
+    "expected": "19.3.1"
+  },
+  {
+    "name": "react-resizable-panels",
+    "version": "4.27.2",
+    "license": "MIT",
+    "expected": "4.27.2"
+  },
+  {
+    "name": "recharts",
+    "version": "3.11.3",
+    "license": "MIT",
+    "expected": "3.11.3"
+  },
+  {
+    "name": "tailwind-merge",
+    "version": "3.5.0",
+    "license": "MIT",
+    "expected": "3.5.0"
+  }
+]
